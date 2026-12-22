@@ -23,6 +23,8 @@
 | `0xE0` | FM or CD |
 | `0xFF` | Settings |
 
+On a CD30 MP3 (Delphi-Grundig, 2008) the number keys also send `0x31` to `0x39` as listed for the CD70 below. The arrow keys `0x6D`/`0x6C` send the same press/release frames, a long press is a press frame with Byte3 = `0x04` or higher. The SOUND key is not sent on the bus; the radio's sound menu only shows up as display field `B0` (see Info-Display.md).
+
 ##### Tested for CD70 and DVD90
 
 | Button-ID | Button Description |

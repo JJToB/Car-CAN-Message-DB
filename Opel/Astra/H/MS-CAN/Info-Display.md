@@ -73,3 +73,31 @@ And this are the Specific IDs for each message type:
 ²Special-Chars 0xE051 to 0xE057 are position arrows. The Seat-Icon appers if automatically if one special char is sent.
 
 ³The FAN-Icons is the special char 0xE050
+
+
+## Observations on a CD30 MP3 with the three-line display (TID)
+##### Tested on CD30 MP3 (Delphi-Grundig, 2008), Astra H HSN/TSN 0035/AHG
+
+- Only field `10` (song title) is shown, in the middle line, with 15 visible characters. Fields `11` (album) and `12` (artist) are accepted but not displayed. The top line (clock, outdoor temperature) and the bottom line (board computer) are not controlled by the radio.
+- The radio repeats its own "Aux" text on `6C1` every 4.996 s.
+- The first field ID in the first frame (`10 LL CC 00 NN 03 <ID> ..`) tells what the radio is showing: `10` normal text, `B0` the radio's sound menu (bass, treble, fader ...), `90` a source message.
+- `°` is displayed. Arrows such as U+2191 to U+21E9 are not: the display then leaves the whole middle line empty.
+
+## Measurement request to the display
+
+The display answers diagnostic-style requests on `246` with ISO-TP frames on `546`. Example for the board voltage:
+
+| Address | Data | Function |
+| ------- | ---- | -------- |
+| `246` | `06:AA:01:01:0B:0E:13` | request blocks `0B`, `0E` and `13` |
+| `546` | `13:..:..:..:..:..:XX:..` | block `13`: Byte7 / 10 = board voltage in V |
+
+Observed: 11.8 to 12.3 V at idle with the engine running, at least 13.3 V above 1,500 RPM, 11.8 to 12.1 V with the engine off.
+
+## Radio source
+
+| Address | Data | Function | Byte1 | Byte2 | Byte3 | Byte4 |
+| ------- | ---- | -------- | ----- | ----- | ----- | ----- |
+| `541` | `05:08:00:00` | Active audio source (about every 1 s) | *0x05* | Source¹ | - | - |
+
+¹ CD30 MP3: `0x08` = Aux, `0x00` = FM, `0x0C` = radio off or switching. Other head units are reported to use `0x07` for Aux.
